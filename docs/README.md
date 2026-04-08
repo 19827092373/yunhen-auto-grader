@@ -14,11 +14,14 @@
 - [yunhen-dom-notes.md](/Users/huangshangfei/yunhen-auto-grader/docs/yunhen-dom-notes.md)
   负责记录接入真实云痕页面时的 DOM 采样信息和联调方法。
 
+- [opencli-integration.md](/Users/huangshangfei/yunhen-auto-grader/docs/opencli-integration.md)
+  负责记录 `opencli` 如何作为调试层接入当前项目。
+
 ## 当前阶段
 
-- 当前阶段：`Phase 0 / 开发前准备`
-- 当前开发入口：[development-preparation-plan.md](/Users/huangshangfei/yunhen-auto-grader/docs/development-preparation-plan.md)
-- 当前不应直接开始写业务判分逻辑，应先补齐工程底座。
+- 当前阶段：`Phase 1 / Yunhen Adapter + OpenCLI 调试接入`
+- 当前开发入口：[development-master-guide.md](/Users/huangshangfei/yunhen-auto-grader/docs/development-master-guide.md)
+- 当前重点不在评分规则，而在页面控制、调试桥和真实平台采样。
 
 ## 阅读顺序
 
@@ -39,7 +42,8 @@
 
 如果准备开始实际开发：
 
-- 先看 [development-preparation-plan.md](/Users/huangshangfei/yunhen-auto-grader/docs/development-preparation-plan.md)
+- 先看 [development-master-guide.md](/Users/huangshangfei/yunhen-auto-grader/docs/development-master-guide.md)
+- 再看 [opencli-integration.md](/Users/huangshangfei/yunhen-auto-grader/docs/opencli-integration.md)
 
 ## 代码入口
 
@@ -52,11 +56,11 @@
 ## 恢复开发顺序
 
 1. 读主文档
-2. 按 `development-preparation-plan.md` 完成 Phase 0
-3. 再从 `platform-adapters/src/yunhen` 和 `apps/grading-api/src/routes/grade.ts` 继续实现
+2. 从 `platform-adapters/src/yunhen` 和 `apps/browser-agent/src/debug.ts` 继续实现页面控制与调试桥
+3. 再推进 `apps/grading-api/src/routes/grade.ts` 的真实评分实现
 
 ## 当前最重要的开发事项
 
-1. 补齐 workspace 工程基线
-2. 补齐 `grading-api` 和 `browser-agent` 的真实运行命令
-3. 修正 package 间依赖方向
+1. 用真实云痕页面校准 selector
+2. 用 `opencli operate / record` 完成流程采样
+3. 把 `/grade` 从 mock 升级为真实 OCR + 规则流水线

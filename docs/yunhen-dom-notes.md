@@ -2,6 +2,12 @@
 
 当前文档用于记录后续接入真实云痕页面时需要采样的 DOM 信息。
 
+当前代码已经提供一版候选选择器和诊断逻辑，入口在：
+
+- [selectors.ts](/Users/huangshangfei/yunhen-auto-grader/packages/platform-adapters/src/yunhen/selectors.ts)
+- [index.ts](/Users/huangshangfei/yunhen-auto-grader/packages/platform-adapters/src/yunhen/index.ts)
+- [debug.ts](/Users/huangshangfei/yunhen-auto-grader/packages/platform-adapters/src/yunhen/debug.ts)
+
 ## 需要记录的页面元素
 
 - 题目容器
@@ -20,6 +26,32 @@
 - data 属性
 - 文本内容
 - 是否在切题后复用 DOM
+
+## 当前适配策略
+
+当前不是绑定单个选择器，而是：
+
+1. 先按候选选择器数组查找元素
+2. 找不到时输出诊断信息
+3. 分数按钮优先按 `data-score` 匹配，再按文本匹配
+4. 题号和满分优先从可见文本里解析
+5. 页面操作前先等待 loading mask 消失并等待 DOM 稳定
+
+## 配合 opencli 的采样方式
+
+建议结合：
+
+```bash
+opencli operate open "https://你的云痕阅卷页面"
+opencli operate state
+opencli operate network
+opencli record "https://你的云痕阅卷页面"
+```
+
+这些结果最终回填到：
+
+- [selectors.ts](/Users/huangshangfei/yunhen-auto-grader/packages/platform-adapters/src/yunhen/selectors.ts)
+- [opencli-integration.md](/Users/huangshangfei/yunhen-auto-grader/docs/opencli-integration.md)
 
 ## 本地联调方式
 

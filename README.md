@@ -4,9 +4,9 @@
 
 ## 当前状态
 
-- 当前阶段：`Phase 0 / 开发前准备`
-- 当前目标：先补齐工程底座，再进入业务实现
-- 当前开发入口文档：[development-preparation-plan.md](/Users/huangshangfei/yunhen-auto-grader/docs/development-preparation-plan.md)
+- 当前阶段：`Phase 1 / Yunhen Adapter + OpenCLI 调试接入`
+- 当前目标：先稳定页面控制和采样链路，再继续接入真实评分流水线
+- 当前开发入口文档：[development-master-guide.md](/Users/huangshangfei/yunhen-auto-grader/docs/development-master-guide.md)
 
 ## 当前主文档
 
@@ -31,6 +31,7 @@
 - [docs/development-master-guide.md](/Users/huangshangfei/yunhen-auto-grader/docs/development-master-guide.md)：主开发文档，负责统一背景、边界和推进顺序
 - [docs/development-preparation-plan.md](/Users/huangshangfei/yunhen-auto-grader/docs/development-preparation-plan.md)：当前最重要文档，负责 Phase 0 工程准备
 - [docs/technical-design.md](/Users/huangshangfei/yunhen-auto-grader/docs/technical-design.md)：正式技术方案，负责查架构、模块职责、API 契约
+- [docs/opencli-integration.md](/Users/huangshangfei/yunhen-auto-grader/docs/opencli-integration.md)：`opencli` 调试层接入说明
 
 ## 目录概览
 
@@ -42,9 +43,9 @@
 
 ## 开发顺序
 
-1. 先看 [development-preparation-plan.md](/Users/huangshangfei/yunhen-auto-grader/docs/development-preparation-plan.md)
-2. 完成 workspace、构建链、类型检查、测试基线
-3. 再实现 `yunhen adapter`、`/grade` mock、自动点击最小闭环
+1. 先看 [development-master-guide.md](/Users/huangshangfei/yunhen-auto-grader/docs/development-master-guide.md)
+2. 优先推进 `yunhen adapter` 和 `opencli` 调试工作流
+3. 再把 `/grade` 从 mock 升级到真实评分流水线
 
 ## 版本管理
 

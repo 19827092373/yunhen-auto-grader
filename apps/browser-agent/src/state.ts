@@ -1,8 +1,10 @@
 export type RuntimePhase =
   | "idle"
   | "matched"
+  | "captured"
   | "score-applied"
   | "score-failed"
+  | "failed"
   | "submitted";
 
 export interface RuntimeState {
