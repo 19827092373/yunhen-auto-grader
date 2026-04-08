@@ -36,7 +36,7 @@ export async function gradeRoute(input: unknown): Promise<GradeResponse> {
     confidence: result.confidence,
     reason: result.reason,
     normalizedAnswer: result.normalizedAnswer,
-    decisionType: "rule",
+    decisionType: result.matched ? "rule" : "fallback",
     traceId,
   };
 }

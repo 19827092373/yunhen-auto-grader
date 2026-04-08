@@ -2,7 +2,7 @@ export function normalizePhysicsAnswer(raw: string): string {
   return raw
     .normalize("NFKC")
     .trim()
-    .replace(/[，。；：、,.]/g, "")
+    .replace(/[，。；：、,]/g, "")
     .replace(/\s+/g, "")
     .replace(/伏/g, "V")
     .toUpperCase();
@@ -61,7 +61,7 @@ export function scorePhysicsFillBlank(
     normalizedAnswer,
     matched: false,
     score: 0,
-    confidence: normalizedCandidates.length > 0 ? 0.92 : 0.35,
+    confidence: normalizedCandidates.length > 0 ? 0.60 : 0.35,
     reason: normalizedCandidates.length > 0 ? "学生答案与标准答案不匹配" : "未识别到有效答案文本",
   };
 }

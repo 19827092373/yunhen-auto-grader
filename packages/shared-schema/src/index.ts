@@ -1,11 +1,17 @@
 import { z } from "zod";
 
+export const CONFIDENCE_THRESHOLDS = {
+  AUTO_SUBMIT: 0.93,
+  PAUSE: 0.80,
+  STOP: 0.50,
+} as const;
+
 export const decisionTypeSchema = z.enum(["rule", "llm", "fallback"]);
 
 export const gradeRequestSchema = z.object({
-  platform: z.literal("yunhen"),
-  subject: z.literal("physics"),
-  questionType: z.literal("fill_blank"),
+  platform: z.string().min(1),
+  subject: z.string().min(1),
+  questionType: z.enum(["fill_blank"]),
   questionId: z.string().min(1),
   maxScore: z.number().nonnegative(),
   imageBase64: z.string(),

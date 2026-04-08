@@ -20,10 +20,24 @@ describe("shared-schema", () => {
     expect(parsed.context?.debugAnswerText).toBe("电流变大");
   });
 
-  it("rejects invalid platform value", () => {
+  it("accepts any non-empty platform and subject (cross-subject extensible)", () => {
+    const parsed = gradeRequestSchema.parse({
+      platform: "chemistry_platform",
+      subject: "chemistry",
+      questionType: "fill_blank",
+      questionId: "Q1",
+      maxScore: 2,
+      imageBase64: "data:image/png;base64,abc",
+      rubricId: "chemistry_fill_blank_v1",
+    });
+    expect(parsed.platform).toBe("chemistry_platform");
+    expect(parsed.subject).toBe("chemistry");
+  });
+
+  it("rejects empty platform string", () => {
     expect(() =>
       gradeRequestSchema.parse({
-        platform: "other",
+        platform: "",
         subject: "physics",
         questionType: "fill_blank",
         questionId: "Q1",

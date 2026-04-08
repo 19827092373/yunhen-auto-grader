@@ -215,7 +215,7 @@ export function renderMockPage({
       }
     </style>
   </head>
-  <body data-yunhen-mock="true" data-yunhen-auto-submit="true">
+  <body data-yunhen-mock="true">
     <div class="loading-mask" id="loadingMask">模拟切题中...</div>
     <main class="mock-root">
       <div class="mock-shell">
@@ -370,6 +370,9 @@ export function renderMockPage({
 
       renderQuestion();
       log("mock 阅卷页已就绪");
+    </script>
+    <script>
+      window.__yunhenConfig = { apiBaseUrl: "http://127.0.0.1:8787", autoSubmit: true };
     </script>
     ${
       shouldInjectBrowserAgent

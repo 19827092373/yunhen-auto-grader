@@ -54,7 +54,7 @@ describe("grading-api", () => {
     expect(response.statusCode).toBe(200);
     expect(response.json()).toMatchObject({
       score: 0,
-      decisionType: "rule",
+      decisionType: "fallback",
     });
 
     await app.close();

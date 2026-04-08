@@ -1,11 +1,21 @@
 import { getYunhenAdapter } from "@yunhen/platform-adapters";
 import type { GradeRequest } from "@yunhen/shared-schema";
+import { CONFIDENCE_THRESHOLDS } from "@yunhen/shared-schema";
 import { requestGrade } from "./api";
 import { installDebugBridge } from "./debug";
 import { createPanel } from "./panel";
 import { createRuntimeState } from "./state";
+import type { BrowserAgentConfig } from "./types";
+
+function resolveConfig(): BrowserAgentConfig {
+  return {
+    apiBaseUrl: window.__yunhenConfig?.apiBaseUrl ?? "http://127.0.0.1:8787",
+    autoSubmit: window.__yunhenConfig?.autoSubmit ?? false,
+  };
+}
 
 async function main(): Promise<void> {
+  const config = resolveConfig();
   const panel = createPanel();
 
   try {
@@ -41,7 +51,7 @@ async function main(): Promise<void> {
       },
     };
 
-    const result = await requestGrade(requestPayload);
+    const result = await requestGrade(requestPayload, config.apiBaseUrl);
     panel.setStatus(`score=${result.score}\nconfidence=${result.confidence}`);
 
     const applyResult = await adapter.applyScore(result.score);
@@ -52,8 +62,7 @@ async function main(): Promise<void> {
       return;
     }
 
-    const AUTO_SUBMIT = document.body.dataset.yunhenAutoSubmit === "true";
-    if (AUTO_SUBMIT && result.confidence >= 0.92) {
+    if (config.autoSubmit && result.confidence >= CONFIDENCE_THRESHOLDS.AUTO_SUBMIT) {
       await adapter.submit();
       await adapter.next();
       state.setPhase("submitted");

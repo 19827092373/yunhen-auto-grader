@@ -40,7 +40,6 @@ export const yunhenSelectors: YunhenSelectorConfig = {
     ".mark-score .btn",
     "[data-role='score-button']",
     "[data-score]",
-    "button",
   ],
   submitButtons: [
     ".submit-btn",
