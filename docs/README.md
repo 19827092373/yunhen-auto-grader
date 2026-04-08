@@ -17,6 +17,9 @@
 - [opencli-integration.md](/Users/huangshangfei/yunhen-auto-grader/docs/opencli-integration.md)
   负责记录 `opencli` 如何作为调试层接入当前项目。
 
+- [mock-page-usage.md](/Users/huangshangfei/yunhen-auto-grader/docs/mock-page-usage.md)
+  负责说明本地 mock 阅卷联调页如何启动和使用。
+
 ## 当前阶段
 
 - 当前阶段：`Phase 1 / Yunhen Adapter + OpenCLI 调试接入`

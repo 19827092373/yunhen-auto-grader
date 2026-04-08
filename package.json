@@ -7,6 +7,7 @@
     "build": "pnpm -r build",
     "dev:browser-agent": "pnpm --filter browser-agent dev",
     "dev:grading-api": "pnpm --filter grading-api dev",
+    "mock:start": "pnpm --filter browser-agent build && pnpm --filter grading-api dev",
     "opencli:doctor": "opencli doctor",
     "opencli:operate": "opencli operate",
     "opencli:record": "opencli record",

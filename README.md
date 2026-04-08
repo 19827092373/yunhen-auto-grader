@@ -32,6 +32,7 @@
 - [docs/development-preparation-plan.md](/Users/huangshangfei/yunhen-auto-grader/docs/development-preparation-plan.md)：当前最重要文档，负责 Phase 0 工程准备
 - [docs/technical-design.md](/Users/huangshangfei/yunhen-auto-grader/docs/technical-design.md)：正式技术方案，负责查架构、模块职责、API 契约
 - [docs/opencli-integration.md](/Users/huangshangfei/yunhen-auto-grader/docs/opencli-integration.md)：`opencli` 调试层接入说明
+- [docs/mock-page-usage.md](/Users/huangshangfei/yunhen-auto-grader/docs/mock-page-usage.md)：本地 mock 阅卷联调页使用说明
 
 ## 目录概览
 
@@ -46,6 +47,18 @@
 1. 先看 [development-master-guide.md](/Users/huangshangfei/yunhen-auto-grader/docs/development-master-guide.md)
 2. 优先推进 `yunhen adapter` 和 `opencli` 调试工作流
 3. 再把 `/grade` 从 mock 升级到真实评分流水线
+
+## 快速体验
+
+```bash
+pnpm mock:start
+```
+
+然后打开：
+
+```text
+http://127.0.0.1:8787/mock
+```
 
 ## 版本管理
 

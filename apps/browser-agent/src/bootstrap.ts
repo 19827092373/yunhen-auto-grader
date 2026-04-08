@@ -52,7 +52,7 @@ async function main(): Promise<void> {
       return;
     }
 
-    const AUTO_SUBMIT = false;
+    const AUTO_SUBMIT = document.body.dataset.yunhenAutoSubmit === "true";
     if (AUTO_SUBMIT && result.confidence >= 0.92) {
       await adapter.submit();
       await adapter.next();

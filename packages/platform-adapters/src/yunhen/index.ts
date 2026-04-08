@@ -95,6 +95,7 @@ export function getYunhenAdapter(): PlatformAdapter {
     match() {
       return (
         window.location.hostname.includes("yunhen") ||
+        document.body.dataset.yunhenMock === "true" ||
         document.body.textContent?.includes("云痕") === true
       );
     },
