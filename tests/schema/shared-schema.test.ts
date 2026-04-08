@@ -11,9 +11,13 @@ describe("shared-schema", () => {
       maxScore: 2,
       imageBase64: "data:image/png;base64,abc",
       rubricId: "physics_fill_blank_v1",
+      context: {
+        debugAnswerText: "电流变大",
+      },
     });
 
     expect(parsed.questionId).toBe("Q1");
+    expect(parsed.context?.debugAnswerText).toBe("电流变大");
   });
 
   it("rejects invalid platform value", () => {

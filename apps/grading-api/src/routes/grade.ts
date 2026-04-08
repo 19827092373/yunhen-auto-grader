@@ -3,18 +3,40 @@ import {
   type GradeRequest,
   type GradeResponse,
 } from "@yunhen/shared-schema";
-import { normalizePhysicsAnswer } from "@yunhen/scoring-rules";
+import { getPhysicsFillBlankRubric } from "../rubrics/physicsFillBlankRepository";
+import { recognizeTextFromImage } from "../services/ocrService";
+import { scorePhysicsFillBlankWithRubric } from "../services/ruleScoringService";
 
 export async function gradeRoute(input: unknown): Promise<GradeResponse> {
   const request: GradeRequest = gradeRequestSchema.parse(input);
-  const normalizedAnswer = normalizePhysicsAnswer("");
+  const traceId = `trace_${Date.now()}`;
+  const rubric = getPhysicsFillBlankRubric({
+    questionId: request.questionId,
+    rubricId: request.rubricId,
+  });
+
+  if (!rubric) {
+    return {
+      score: 0,
+      confidence: 0.2,
+      reason: "No rubric configuration found for this question.",
+      normalizedAnswer: "",
+      decisionType: "fallback",
+      traceId,
+    };
+  }
+
+  const ocrResult = await recognizeTextFromImage(request.imageBase64, {
+    debugAnswerText: request.context?.debugAnswerText,
+  });
+  const result = scorePhysicsFillBlankWithRubric(ocrResult, rubric);
 
   return {
-    score: request.maxScore,
-    confidence: 0.99,
-    reason: "Preparation mode mock result",
-    normalizedAnswer,
-    decisionType: "fallback",
-    traceId: `trace_${Date.now()}`,
+    score: result.score,
+    confidence: result.confidence,
+    reason: result.reason,
+    normalizedAnswer: result.normalizedAnswer,
+    decisionType: "rule",
+    traceId,
   };
 }

@@ -14,6 +14,7 @@ export const gradeRequestSchema = z.object({
     .object({
       gradeLevel: z.string().optional(),
       source: z.string().optional(),
+      debugAnswerText: z.string().optional(),
     })
     .optional(),
 });

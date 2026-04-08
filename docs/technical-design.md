@@ -244,6 +244,24 @@ grading-api
 
 - 加入日志、失败回放、配置化规则
 
+## 10.1 当前评分流水线状态
+
+当前第一版真实评分流水线已经实现到：
+
+1. `questionId + rubricId` 查题目配置库
+2. OCR 层支持：
+   - `context.debugAnswerText`
+   - mock SVG 文本抽取
+3. 规则层支持：
+   - 标准答案匹配
+   - 可接受答案匹配
+
+当前还未接入：
+
+- 真正的网络 OCR provider
+- LLM fallback
+- 审计日志持久化
+
 ## 11. 当前代码骨架范围
 
 本次只创建：
