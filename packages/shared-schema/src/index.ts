@@ -32,6 +32,7 @@ export const gradeResponseSchema = z.object({
   normalizedAnswer: z.string(),
   decisionType: decisionTypeSchema,
   traceId: z.string().min(1),
+  needsHumanReview: z.boolean().default(false),
 });
 
 export type DecisionType = z.infer<typeof decisionTypeSchema>;
