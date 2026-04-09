@@ -1,5 +1,6 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import type { LlmProvider, LlmVisualResult, LlmSemanticResult } from "./types";
+import { validateSemanticResult } from "./types";
 
 function parseJsonFromResponse(text: string): unknown {
   try {
@@ -31,7 +32,9 @@ export class GeminiProvider implements LlmProvider {
   async recognizeFromImage(imageBase64: string, subject: string): Promise<LlmVisualResult> {
     const parsed = extractDataUrl(imageBase64);
     if (!parsed) {
-      return { recognizedText: "", confidence: 0.1 };
+      throw new Error(
+        "GeminiProvider.recognizeFromImage requires a valid data URL (data:<mime>;base64,<data>)",
+      );
     }
 
     const model = this.genAI.getGenerativeModel({ model: this.model });
@@ -64,18 +67,6 @@ export class GeminiProvider implements LlmProvider {
     );
 
     const raw = result.response.text();
-    const parsed = parseJsonFromResponse(raw) as {
-      equivalent: boolean;
-      partialCredit: boolean;
-      confidence: number;
-      reason: string;
-    };
-
-    return {
-      equivalent: Boolean(parsed.equivalent),
-      partialCredit: Boolean(parsed.partialCredit),
-      confidence: Math.min(1, Math.max(0, Number(parsed.confidence) || 0.5)),
-      reason: String(parsed.reason ?? ""),
-    };
+    return validateSemanticResult(parseJsonFromResponse(raw));
   }
 }

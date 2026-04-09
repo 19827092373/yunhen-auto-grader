@@ -12,7 +12,7 @@
   },
   "scripts": {
     "build": "tsup src/server.ts src/app.ts --format esm --dts --clean",
-    "dev": "tsx watch src/server.ts",
+    "dev": "tsx --env-file=../../.env watch src/server.ts",
     "typecheck": "tsc -p tsconfig.json"
   }
 }

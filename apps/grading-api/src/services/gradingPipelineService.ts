@@ -20,6 +20,12 @@ export interface PipelineResult {
   needsHumanReview: boolean;
 }
 
+interface Evidence {
+  rule: RuleScoringResult;
+  ocrResult: OcrResult;
+  studentText: string;
+}
+
 function isConflict(rule: RuleScoringResult, llm: LlmSemanticResult): boolean {
   // Conflict only when rule says correct but LLM disagrees.
   // When rule misses but LLM says equivalent, that is a semantic override — not a conflict.
@@ -65,10 +71,14 @@ function buildAgreedResult(
   };
 }
 
-async function runOnce(
+/**
+ * Prepare OCR + rule evidence once. LLM visual fallback is included here so
+ * conflict retries only redo the cheap semantic judgment, not the expensive OCR.
+ */
+async function prepareEvidence(
   input: PipelineInput,
   llmProvider: LlmProvider,
-): Promise<{ rule: RuleScoringResult; llm: LlmSemanticResult; ocrResult: OcrResult }> {
+): Promise<Evidence> {
   let ocrResult = await recognizeTextFromImage(input.imageBase64, {
     debugAnswerText: input.debugAnswerText,
   });
@@ -80,47 +90,49 @@ async function runOnce(
       ocrResult = {
         rawText: visual.recognizedText,
         segments: [visual.recognizedText],
-        provider: "empty",
+        provider: "llm_visual",
       };
     }
   }
 
   const rule = scorePhysicsFillBlankWithRubric(ocrResult, input.rubric);
+  const studentText = rule.normalizedAnswer || ocrResult.rawText;
 
-  // Role B+C: semantic judgment for every question
-  const llm = await llmProvider.judgeSemanticEquivalence(
-    rule.normalizedAnswer || ocrResult.rawText,
-    input.rubric.standardAnswer,
-    { subject: input.subject, questionType: "fill_blank" },
-  );
-
-  return { rule, llm, ocrResult };
+  return { rule, ocrResult, studentText };
 }
 
 export async function runGradingPipeline(
   input: PipelineInput,
   llmProvider: LlmProvider,
 ): Promise<PipelineResult> {
-  // Round 1
-  const round1 = await runOnce(input, llmProvider);
+  const evidence = await prepareEvidence(input, llmProvider);
 
-  if (!isConflict(round1.rule, round1.llm)) {
-    return buildAgreedResult(round1.rule, round1.llm, input.rubric.maxScore);
+  const judgeArgs: [string, string, { subject: string; questionType: string }] = [
+    evidence.studentText,
+    input.rubric.standardAnswer,
+    { subject: input.subject, questionType: "fill_blank" },
+  ];
+
+  // Round 1: semantic judgment
+  const llm1 = await llmProvider.judgeSemanticEquivalence(...judgeArgs);
+
+  if (!isConflict(evidence.rule, llm1)) {
+    return buildAgreedResult(evidence.rule, llm1, input.rubric.maxScore);
   }
 
-  // Round 2 (retry)
-  const round2 = await runOnce(input, llmProvider);
+  // Round 2: retry semantic only — OCR and rule scoring already done above
+  const llm2 = await llmProvider.judgeSemanticEquivalence(...judgeArgs);
 
-  if (!isConflict(round2.rule, round2.llm)) {
-    return buildAgreedResult(round2.rule, round2.llm, input.rubric.maxScore);
+  if (!isConflict(evidence.rule, llm2)) {
+    return buildAgreedResult(evidence.rule, llm2, input.rubric.maxScore);
   }
 
   // Still conflicted after retry → needs human review
   return {
     score: 0,
     confidence: CONFIDENCE_THRESHOLDS.STOP,
-    reason: `规则与LLM判断冲突（重试后仍不一致）：规则=${round2.rule.matched ? "匹配" : "未匹配"}，LLM=${round2.llm.equivalent ? "等价" : "不等价"}`,
-    normalizedAnswer: round2.rule.normalizedAnswer,
+    reason: `规则与LLM判断冲突（重试后仍不一致）：规则=${evidence.rule.matched ? "匹配" : "未匹配"}，LLM=${llm2.equivalent ? "等价" : "不等价"}`,
+    normalizedAnswer: evidence.rule.normalizedAnswer,
     decisionType: "fallback",
     needsHumanReview: true,
   };

@@ -16,6 +16,35 @@ export interface LlmSemanticResult {
   reason: string;
 }
 
+/**
+ * Validates the raw object parsed from an LLM response.
+ * Throws if types are wrong or `reason` is empty — prevents
+ * `Boolean("false") === true` and silent empty-reason bugs.
+ */
+export function validateSemanticResult(v: unknown): LlmSemanticResult {
+  if (typeof v !== "object" || v === null) {
+    throw new Error(`LLM semantic result is not an object: ${JSON.stringify(v)}`);
+  }
+  const r = v as Record<string, unknown>;
+
+  if (typeof r.equivalent !== "boolean") {
+    throw new Error(`LLM "equivalent" must be a boolean, got: ${JSON.stringify(r.equivalent)}`);
+  }
+  if (typeof r.confidence !== "number") {
+    throw new Error(`LLM "confidence" must be a number, got: ${JSON.stringify(r.confidence)}`);
+  }
+  if (typeof r.reason !== "string" || r.reason.trim() === "") {
+    throw new Error(`LLM "reason" must be a non-empty string, got: ${JSON.stringify(r.reason)}`);
+  }
+
+  return {
+    equivalent: r.equivalent,
+    partialCredit: typeof r.partialCredit === "boolean" ? r.partialCredit : false,
+    confidence: Math.min(1, Math.max(0, r.confidence)),
+    reason: r.reason.trim(),
+  };
+}
+
 export interface LlmProvider {
   /**
    * Extract the written answer from an answer-area image.

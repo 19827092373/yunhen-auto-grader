@@ -1,6 +1,7 @@
 import Fastify from "fastify";
 import { loadEnvConfig } from "./config/env";
 import { resolveProvider } from "./services/llm/index";
+import type { LlmProvider } from "./services/llm/index";
 import { healthRoute } from "./routes/health";
 import { gradeRoute } from "./routes/grade";
 import { mockBrowserAgentRoute, mockPageRoute } from "./routes/mock";
@@ -14,9 +15,9 @@ function isZodError(err: unknown): err is { issues: Array<{ path: (string | numb
   );
 }
 
-export function buildServer() {
+export function buildServer(options?: { llmProvider?: LlmProvider }) {
   const config = loadEnvConfig();
-  const llmProvider = resolveProvider(config);
+  const llmProvider = options?.llmProvider ?? resolveProvider(config);
   const app = Fastify();
 
   app.setErrorHandler((error, _request, reply) => {
