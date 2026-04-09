@@ -54,6 +54,15 @@ async function main(): Promise<void> {
     const result = await requestGrade(requestPayload, config.apiBaseUrl);
     panel.setStatus(`score=${result.score}\nconfidence=${result.confidence}`);
 
+    if (result.needsHumanReview) {
+      panel.setStatus(
+        `⚠️ 需要人工审核\nscore=${result.score}\nreason=${result.reason}`,
+      );
+      state.setPhase("score-applied");
+      await adapter.applyScore(result.score);
+      return;
+    }
+
     const applyResult = await adapter.applyScore(result.score);
     state.setPhase(applyResult.ok ? "score-applied" : "score-failed");
 
