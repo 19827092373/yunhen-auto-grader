@@ -14,7 +14,7 @@ class MockLlmProvider implements LlmProvider {
     _standardAnswer: string,
     _context: { subject: string; questionType: string },
   ) {
-    return { equivalent: false, partialCredit: false, confidence: 0.5, reason: "mock provider" };
+    return { equivalent: true, partialCredit: false, confidence: 0.9, reason: "mock provider" };
   }
 }
 
