@@ -31,7 +31,7 @@ describe("grading-api", () => {
     await app.close();
   });
 
-  it("returns zero score when OCR text does not match rubric answers", async () => {
+  it("returns llm-scored result when rule misses but mock LLM says equivalent", async () => {
     const app = buildServer();
 
     const response = await app.inject({
@@ -52,9 +52,10 @@ describe("grading-api", () => {
     });
 
     expect(response.statusCode).toBe(200);
+    // MockLlmProvider always returns equivalent:true, so rule-miss + LLM-says-equivalent → "llm" decision
     expect(response.json()).toMatchObject({
-      score: 0,
-      decisionType: "fallback",
+      score: 2,
+      decisionType: "llm",
     });
 
     await app.close();
