@@ -21,7 +21,9 @@ export interface PipelineResult {
 }
 
 function isConflict(rule: RuleScoringResult, llm: LlmSemanticResult): boolean {
-  return rule.matched !== llm.equivalent;
+  // Conflict only when rule says correct but LLM disagrees.
+  // When rule misses but LLM says equivalent, that is a semantic override — not a conflict.
+  return rule.matched && !llm.equivalent;
 }
 
 function buildAgreedResult(
