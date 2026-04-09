@@ -23,6 +23,7 @@ export async function gradeRoute(input: unknown): Promise<GradeResponse> {
       normalizedAnswer: "",
       decisionType: "fallback",
       traceId,
+      needsHumanReview: false,
     };
   }
 
@@ -38,5 +39,6 @@ export async function gradeRoute(input: unknown): Promise<GradeResponse> {
     normalizedAnswer: result.normalizedAnswer,
     decisionType: result.matched ? "rule" : "fallback",
     traceId,
+    needsHumanReview: false,
   };
 }
