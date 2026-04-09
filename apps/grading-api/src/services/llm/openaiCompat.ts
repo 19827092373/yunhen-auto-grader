@@ -1,5 +1,6 @@
 import OpenAI from "openai";
 import type { LlmProvider, LlmVisualResult, LlmSemanticResult } from "./types";
+import { validateSemanticResult } from "./types";
 
 function parseJsonFromResponse(text: string): unknown {
   // Try direct parse first, then extract from markdown code block
@@ -69,18 +70,6 @@ export class OpenAiCompatProvider implements LlmProvider {
     });
 
     const raw = response.choices[0]?.message.content ?? "";
-    const parsed = parseJsonFromResponse(raw) as {
-      equivalent: boolean;
-      partialCredit: boolean;
-      confidence: number;
-      reason: string;
-    };
-
-    return {
-      equivalent: Boolean(parsed.equivalent),
-      partialCredit: Boolean(parsed.partialCredit),
-      confidence: Math.min(1, Math.max(0, Number(parsed.confidence) || 0.5)),
-      reason: String(parsed.reason ?? ""),
-    };
+    return validateSemanticResult(parseJsonFromResponse(raw));
   }
 }

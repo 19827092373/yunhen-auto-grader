@@ -1,7 +1,7 @@
 export interface OcrResult {
   rawText: string;
   segments: string[];
-  provider: "debug" | "svg" | "empty";
+  provider: "debug" | "svg" | "empty" | "llm_visual";
 }
 
 function decodeSvgDataUrl(imageBase64: string): string | null {
