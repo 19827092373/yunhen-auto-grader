@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "dependencies": {
+    "@google/generative-ai": "^0.24.1",
     "@yunhen/scoring-rules": "workspace:*",
     "@yunhen/shared-schema": "workspace:*",
     "fastify": "^5.2.1",
